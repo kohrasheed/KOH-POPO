@@ -1,0 +1,41 @@
+{
+  "id": "mitm_cap_1761055193984_200",
+  "capture_id": "mitm_cap_1761055193984_200",
+  "timestamp": "2025-10-21T08:59:53.984456",
+  "method": "GET",
+  "url": "https://vulnbank.org/transactions/7476602531",
+  "domain": "vulnbank.org",
+  "path": "/transactions/7476602531",
+  "request_headers": {
+    "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:144.0) Gecko/20100101 Firefox/144.0",
+    "accept": "*/*",
+    "accept-language": "en-US,en;q=0.5",
+    "accept-encoding": "gzip, deflate, br, zstd",
+    "referer": "https://vulnbank.org/dashboard",
+    "authorization": "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoxMTQ3LCJ1c2VybmFtZSI6Im1hbmRvcjEiLCJpc19hZG1pbiI6ZmFsc2UsImlhdCI6MTc2MTA1NDc5N30.24_WKWRVjo1424s4iT6i8VJZrmr-ikyAunYCmWUMo8M",
+    "cookie": "token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoxMTQ3LCJ1c2VybmFtZSI6Im1hbmRvcjEiLCJpc19hZG1pbiI6ZmFsc2UsImlhdCI6MTc2MTA1NDc5N30.24_WKWRVjo1424s4iT6i8VJZrmr-ikyAunYCmWUMo8M",
+    "sec-fetch-dest": "empty",
+    "sec-fetch-mode": "cors",
+    "sec-fetch-site": "same-origin",
+    "priority": "u=4",
+    "te": "trailers"
+  },
+  "request_body": "",
+  "response_headers": {
+    "date": "Tue, 21 Oct 2025 13:59:53 GMT",
+    "content-type": "application/json",
+    "access-control-allow-origin": "*",
+    "server": "cloudflare",
+    "cf-cache-status": "DYNAMIC",
+    "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=Fpvx%2FDvcw6e%2BbdvLkCFT%2BCcPtnkRiWXMdV2SPICblEiBkv3W1uW8QaszJaGQ2daCjsrww4B1VTJ4eZegk9lpLVbqgxZeRGrGuk4AwA%3D%3D\"}]}",
+    "content-encoding": "zstd",
+    "cf-ray": "9921472e4a6bddab-DFW",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "response_body": "{\n  \"account_number\": \"7476602531\", \n  \"server_time\": \"2025-10-21 13:53:18.803587\", \n  \"status\": \"success\", \n  \"transactions\": [\n    {\n      \"amount\": 122.0, \n      \"description\": \"asdad\", \n      \"from_account\": \"7476602531\", \n      \"id\": 923, \n      \"timestamp\": \"2025-10-21 00:00:42.760348\", \n      \"to_account\": \"23232\", \n      \"type\": \"transfer\"\n    }, \n    {\n      \"amount\": 122.0, \n      \"description\": \"asdad\", \n      \"from_account\": \"7476602531\", \n      \"id\": 922, \n      \"timestamp\": \"2025-10-20 22:33:08.945539\", \n      \"to_account\": \"23232\", \n      \"type\": \"transfer\"\n    }, \n    {\n      \"amount\": 122.0, \n      \"description\": \"asdad\", \n      \"from_account\": \"7476602531\", \n      \"id\": 921, \n      \"timestamp\": \"2025-10-20 22:29:24.164839\", \n      \"to_account\": \"23232\", \n      \"type\": \"transfer\"\n    }\n  ]\n}\n",
+  "status_code": 200,
+  "proxy_type": "mitmproxy",
+  "content_type": "application/json",
+  "size": 820
+}

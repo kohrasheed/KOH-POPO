@@ -1,0 +1,40 @@
+{
+  "id": "mitm_cap_1761055194016_200",
+  "capture_id": "mitm_cap_1761055194016_200",
+  "timestamp": "2025-10-21T08:59:54.016757",
+  "method": "GET",
+  "url": "https://vulnbank.org/api/bill-categories",
+  "domain": "vulnbank.org",
+  "path": "/api/bill-categories",
+  "request_headers": {
+    "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:144.0) Gecko/20100101 Firefox/144.0",
+    "accept": "*/*",
+    "accept-language": "en-US,en;q=0.5",
+    "accept-encoding": "gzip, deflate, br, zstd",
+    "referer": "https://vulnbank.org/dashboard",
+    "cookie": "token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoxMTQ3LCJ1c2VybmFtZSI6Im1hbmRvcjEiLCJpc19hZG1pbiI6ZmFsc2UsImlhdCI6MTc2MTA1NDc5N30.24_WKWRVjo1424s4iT6i8VJZrmr-ikyAunYCmWUMo8M",
+    "sec-fetch-dest": "empty",
+    "sec-fetch-mode": "cors",
+    "sec-fetch-site": "same-origin",
+    "priority": "u=4",
+    "te": "trailers"
+  },
+  "request_body": "",
+  "response_headers": {
+    "date": "Tue, 21 Oct 2025 13:59:53 GMT",
+    "content-type": "application/json",
+    "access-control-allow-origin": "*",
+    "server": "cloudflare",
+    "cf-cache-status": "DYNAMIC",
+    "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=UkklTDi%2FhYY06BbmT7etxMemstbgB48jNt1rTiBacPcQ8cc67327KWdHW8ySaqKtmT05PmfSiqOs8ApOHBqiS5v%2F2wZODBSoWSVNsw%3D%3D\"}]}",
+    "content-encoding": "zstd",
+    "cf-ray": "9921472eab86ddab-DFW",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "response_body": "{\n  \"categories\": [\n    {\n      \"description\": \"Water, Electricity, Gas bills\", \n      \"id\": 1, \n      \"name\": \"Utilities\"\n    }, \n    {\n      \"description\": \"Phone, Internet, Cable TV\", \n      \"id\": 2, \n      \"name\": \"Telecommunications\"\n    }, \n    {\n      \"description\": \"Life, Health, Auto insurance\", \n      \"id\": 3, \n      \"name\": \"Insurance\"\n    }, \n    {\n      \"description\": \"Credit card bill payments\", \n      \"id\": 4, \n      \"name\": \"Credit Cards\"\n    }\n  ], \n  \"status\": \"success\"\n}\n",
+  "status_code": 200,
+  "proxy_type": "mitmproxy",
+  "content_type": "application/json",
+  "size": 495
+}

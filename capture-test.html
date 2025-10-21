@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Capture Loading Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #1a1a1a; color: white; }
+        .capture-item { background: #333; margin: 5px 0; padding: 10px; border-radius: 5px; }
+        .log { background: #222; padding: 10px; margin: 5px 0; border-radius: 5px; font-family: monospace; }
+        .error { background: #4a1a1a; color: #ff6666; }
+        .success { background: #1a4a1a; color: #66ff66; }
+        .info { background: #1a1a4a; color: #6666ff; }
+        button { padding: 10px 20px; margin: 5px; background: #2196f3; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Capture Loading Test</h1>
+    
+    <button onclick="testLoadCaptures()">Test Load Captures (Dashboard Logic)</button>
+    <button onclick="clearResults()">Clear Results</button>
+    
+    <div id="logs"></div>
+    <div id="captures"></div>
+
+    <script>
+        function log(type, message) {
+            const div = document.createElement('div');
+            div.className = `log ${type}`;
+            div.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            document.getElementById('logs').appendChild(div);
+            console.log(`[${type}]`, message);
+        }
+
+        function clearResults() {
+            document.getElementById('logs').innerHTML = '';
+            document.getElementById('captures').innerHTML = '';
+        }
+
+        // Utility functions from dashboard
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleString();
+        }
+
+        function hasBodyParameters(capture) {
+            return capture.request_body && capture.request_body.trim() !== '';
+        }
+
+        function isCaptureViewed(captureId) {
+            return false; // Simplified for testing
+        }
+
+        // Exact same logic as the dashboard
+        async function testLoadCaptures() {
+            const capturesDiv = document.getElementById('captures');
+            
+            try {
+                log('info', 'Starting to load captures...');
+                capturesDiv.innerHTML = '<div style="color: #6666ff;">Connecting to API...</div>';
+                
+                // Test API connection first
+                const healthResponse = await fetch('http://localhost:8000/health');
+                if (!healthResponse.ok) {
+                    throw new Error(`API server not responding (${healthResponse.status})`);
+                }
+                log('success', 'API health check passed');
+                
+                capturesDiv.innerHTML = '<div style="color: #6666ff;">Fetching captures...</div>';
+                
+                // Get captures - EXACT same call as dashboard
+                const capturesResponse = await fetch('http://localhost:8000/captures?limit=200');
+                if (!capturesResponse.ok) {
+                    throw new Error(`Captures endpoint failed (${capturesResponse.status})`);
+                }
+                
+                const data = await capturesResponse.json();
+                const captures = data.captures || [];
+                
+                log('info', `Raw API response structure: ${Object.keys(data).join(', ')}`);
+                log('info', `Total from API: ${data.total}`);
+                log('info', `Status from API: ${data.status}`);
+                log('info', `Message from API: ${data.message}`);
+                log('info', `Captures array: ${captures ? 'exists' : 'missing'}`);
+                log('info', `Captures length: ${captures.length}`);
+                
+                if (captures.length === 0) {
+                    log('error', 'No captures found - showing empty state');
+                    capturesDiv.innerHTML = `
+                        <div style="padding: 20px; background: #2d4a2d; border: 1px solid #4caf50; border-radius: 8px;">
+                            <h3>No captures yet</h3>
+                            <p>API is connected but captures array is empty</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                log('success', `Processing ${captures.length} captures for display...`);
+                
+                // Generate captures HTML - EXACT same logic as dashboard
+                const capturesHTML = captures
+                    .sort((a, b) => new Date(b.timestamp || b.created_at || 0) - new Date(a.timestamp || a.created_at || 0))
+                    .slice(0, 10)
+                    .map(capture => {
+                        const isViewed = isCaptureViewed(capture.id);
+                        const viewedClass = isViewed ? 'viewed' : '';
+                        const viewedBadge = isViewed ? '<span style="background: #666; padding: 2px 6px; border-radius: 3px;">VIEWED</span>' : '';
+                        
+                        const timestamp = capture.timestamp || capture.created_at || new Date().toISOString();
+                        const method = capture.method || 'GET';
+                        const statusCode = capture.status_code || '200';
+                        const domain = capture.domain || 'Unknown';
+                        
+                        return `
+                        <div class="capture-item ${viewedClass}" onclick="alert('Clicked: ${capture.id}')">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <div style="font-family: monospace; color: #6666ff;">
+                                    ${capture.filename || capture.id}
+                                    ${hasBodyParameters(capture) ? '<span style="background: #4caf50; color: white; padding: 2px 6px; border-radius: 3px; margin-left: 8px;">HAS BODY PARAM</span>' : ''}
+                                    ${viewedBadge}
+                                </div>
+                                <div style="background: #444; padding: 2px 8px; border-radius: 12px;">
+                                    ${method} ${statusCode}
+                                </div>
+                            </div>
+                            <div style="font-size: 0.85rem; color: #999;">
+                                🌐 ${domain} • 🕒 ${formatDate(timestamp)}
+                            </div>
+                        </div>
+                        `;
+                    }).join('');
+
+                log('success', `Generated HTML length: ${capturesHTML.length} characters`);
+                log('info', `First 100 chars: ${capturesHTML.substring(0, 100)}...`);
+                
+                capturesDiv.innerHTML = capturesHTML;
+                log('success', 'Captures display updated successfully');
+                
+            } catch (error) {
+                log('error', `Error loading captures: ${error.message}`);
+                log('error', `Error stack: ${error.stack}`);
+                capturesDiv.innerHTML = `
+                    <div style="padding: 20px; background: #4a1a1a; border: 1px solid #f44336; border-radius: 8px;">
+                        <h3>❌ Failed to Load Captures</h3>
+                        <p><strong>Error:</strong> ${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Auto-run test
+        window.addEventListener('load', function() {
+            setTimeout(testLoadCaptures, 1000);
+        });
+    </script>
+</body>
+</html>

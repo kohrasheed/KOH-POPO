@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard Debug Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #1a1a1a; color: white; }
+        .test-result { margin: 10px 0; padding: 15px; border-radius: 8px; border: 1px solid #444; }
+        .success { background: #1a3d1a; border-color: #4caf50; }
+        .error { background: #3d1a1a; border-color: #f44336; }
+        .info { background: #1a1a3d; border-color: #2196f3; }
+        button { padding: 10px 20px; margin: 5px; background: #2196f3; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        pre { background: #333; padding: 10px; border-radius: 5px; overflow-x: auto; max-height: 300px; }
+    </style>
+</head>
+<body>
+    <h1>🔧 Dashboard Debug Test</h1>
+    
+    <button onclick="testAPI()">Test API Connection</button>
+    <button onclick="testCaptures()">Test Captures Loading</button>
+    <button onclick="testCORS()">Test CORS Headers</button>
+    <button onclick="clearResults()">Clear Results</button>
+    
+    <div id="results"></div>
+
+    <script>
+        function addResult(type, title, content) {
+            const div = document.createElement('div');
+            div.className = `test-result ${type}`;
+            div.innerHTML = `<h3>${title}</h3><pre>${content}</pre>`;
+            document.getElementById('results').appendChild(div);
+            console.log(`[${type}] ${title}:`, content);
+        }
+
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+        }
+
+        async function testAPI() {
+            try {
+                addResult('info', '🔍 Testing API Health', 'Connecting to http://localhost:8000/health...');
+                
+                const response = await fetch('http://localhost:8000/health');
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                addResult('success', '✅ API Health Success', JSON.stringify(data, null, 2));
+                
+            } catch (error) {
+                addResult('error', '❌ API Health Failed', `Error: ${error.message}\nStack: ${error.stack}`);
+            }
+        }
+
+        async function testCaptures() {
+            try {
+                addResult('info', '🔍 Testing Captures Endpoint', 'Fetching captures from API...');
+                
+                // Test the exact same call the dashboard makes
+                const response = await fetch('http://localhost:8000/captures?limit=200');
+                
+                console.log('Response headers:', [...response.headers.entries()]);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                
+                addResult('success', '✅ Captures API Response', 
+                    `Total: ${data.total || 'unknown'}\n` +
+                    `Captures array length: ${data.captures ? data.captures.length : 'no captures array'}\n` +
+                    `Status: ${data.status || 'no status'}\n` +
+                    `Message: ${data.message || 'no message'}\n\n` +
+                    `First few captures:\n${JSON.stringify(data.captures ? data.captures.slice(0, 3) : [], null, 2)}`
+                );
+                
+                // Test the exact dashboard logic
+                const captures = data.captures || [];
+                if (captures.length === 0) {
+                    addResult('error', '❌ No Captures Found', 'The captures array is empty or missing');
+                } else {
+                    addResult('success', '✅ Captures Found', `Successfully loaded ${captures.length} captures`);
+                    
+                    // Test rendering logic
+                    const firstCapture = captures[0];
+                    addResult('info', '🔍 First Capture Details', 
+                        `ID: ${firstCapture.id || 'missing'}\n` +
+                        `Filename: ${firstCapture.filename || 'missing'}\n` +
+                        `Method: ${firstCapture.method || 'missing'}\n` +
+                        `Domain: ${firstCapture.domain || 'missing'}\n` +
+                        `Timestamp: ${firstCapture.timestamp || firstCapture.created_at || 'missing'}`
+                    );
+                }
+                
+            } catch (error) {
+                addResult('error', '❌ Captures Test Failed', `Error: ${error.message}\nStack: ${error.stack}`);
+            }
+        }
+
+        async function testCORS() {
+            try {
+                addResult('info', '🔍 Testing CORS Configuration', 'Checking CORS headers...');
+                
+                const response = await fetch('http://localhost:8000/health');
+                
+                const corsInfo = {
+                    'access-control-allow-origin': response.headers.get('access-control-allow-origin'),
+                    'access-control-allow-methods': response.headers.get('access-control-allow-methods'),
+                    'access-control-allow-headers': response.headers.get('access-control-allow-headers'),
+                    'access-control-allow-credentials': response.headers.get('access-control-allow-credentials'),
+                    'content-type': response.headers.get('content-type')
+                };
+                
+                addResult('success', '✅ CORS Headers', JSON.stringify(corsInfo, null, 2));
+                
+            } catch (error) {
+                addResult('error', '❌ CORS Test Failed', `Error: ${error.message}`);
+            }
+        }
+
+        // Auto-run basic tests
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                testAPI();
+                setTimeout(() => testCaptures(), 1000);
+            }, 500);
+        });
+    </script>
+</body>
+</html>

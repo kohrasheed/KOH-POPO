@@ -1,0 +1,42 @@
+{
+  "id": "mitm_cap_1761054250756_304",
+  "capture_id": "mitm_cap_1761054250756_304",
+  "timestamp": "2025-10-21T08:44:10.757408",
+  "method": "GET",
+  "url": "https://vulnbank.org/static/uploads/banking-app.png",
+  "domain": "vulnbank.org",
+  "path": "/static/uploads/banking-app.png",
+  "request_headers": {
+    "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:144.0) Gecko/20100101 Firefox/144.0",
+    "accept": "image/avif,image/webp,image/png,image/svg+xml,image/*;q=0.8,*/*;q=0.5",
+    "accept-language": "en-US,en;q=0.5",
+    "accept-encoding": "gzip, deflate, br, zstd",
+    "referer": "https://vulnbank.org/",
+    "sec-fetch-dest": "image",
+    "sec-fetch-mode": "no-cors",
+    "sec-fetch-site": "same-origin",
+    "if-modified-since": "Mon, 13 Oct 2025 18:26:24 GMT",
+    "priority": "u=5, i",
+    "te": "trailers"
+  },
+  "request_body": "",
+  "response_headers": {
+    "date": "Tue, 21 Oct 2025 13:44:10 GMT",
+    "content-disposition": "inline; filename=banking-app.png",
+    "access-control-allow-origin": "*",
+    "server": "cloudflare",
+    "last-modified": "Mon, 13 Oct 2025 18:26:24 GMT",
+    "cache-control": "max-age=14400",
+    "cf-cache-status": "REVALIDATED",
+    "vary": "accept-encoding",
+    "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=UXmisY1%2Bb4JIJchFrfmGqdiojHeWfk%2BnZQGO%2BV%2FkPzev62uihxb7MeSb6FYaOC4REmwqjpT7OST13295bbq2IAm3zVo%2BMrKuQYuy0A%3D%3D\"}]}",
+    "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "cf-ray": "992130204fc6f0aa-DFW",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "response_body": "",
+  "status_code": 304,
+  "proxy_type": "mitmproxy",
+  "content_type": "",
+  "size": 0
+}

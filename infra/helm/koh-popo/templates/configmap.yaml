@@ -1,0 +1,46 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "koh-popo.fullname" . }}-config
+  labels:
+    {{- include "koh-popo.labels" . | nindent 4 }}
+data:
+  # Database configuration
+  POSTGRES_HOST: "{{ .Values.postgresql.fullnameOverride | default (printf "%s-postgresql" .Release.Name) }}"
+  POSTGRES_PORT: "{{ .Values.postgresql.primary.service.ports.postgresql | default 5432 }}"
+  POSTGRES_DB: "{{ .Values.postgresql.auth.database }}"
+  POSTGRES_USER: "{{ .Values.postgresql.auth.username }}"
+  
+  # Redis configuration
+  REDIS_HOST: "{{ .Values.redis.fullnameOverride | default (printf "%s-redis-master" .Release.Name) }}"
+  REDIS_PORT: "{{ .Values.redis.master.service.ports.redis | default 6379 }}"
+  
+  # Application configuration
+  LOG_LEVEL: "{{ .Values.config.logLevel }}"
+  WORKERS: "{{ .Values.config.workers }}"
+  MAX_FILE_SIZE: "{{ .Values.config.maxFileSize }}"
+  STORAGE_TYPE: "{{ .Values.config.storage.type }}"
+  STORAGE_PATH: "{{ .Values.config.storage.path }}"
+  
+  {{- if eq .Values.config.storage.type "s3" }}
+  S3_BUCKET: "{{ .Values.config.storage.bucket }}"
+  S3_REGION: "{{ .Values.config.storage.region }}"
+  S3_ENDPOINT: "{{ .Values.config.storage.endpoint }}"
+  {{- end }}
+  
+  # Security settings
+  ALLOWED_HOSTS: "{{ .Values.config.allowedHosts }}"
+  CORS_ORIGINS: "{{ .Values.config.corsOrigins }}"
+  
+  # Plugin configuration
+  PLUGINS_ENABLED: "{{ .Values.config.plugins.enabled | join "," }}"
+  PLUGIN_TIMEOUT: "{{ .Values.config.plugins.timeout }}"
+  
+  # Monitoring
+  METRICS_ENABLED: "{{ .Values.config.metrics.enabled }}"
+  METRICS_PORT: "{{ .Values.config.metrics.port }}"
+  
+  # Rate limiting
+  RATE_LIMIT_ENABLED: "{{ .Values.config.rateLimit.enabled }}"
+  RATE_LIMIT_REQUESTS: "{{ .Values.config.rateLimit.requests }}"
+  RATE_LIMIT_WINDOW: "{{ .Values.config.rateLimit.window }}"

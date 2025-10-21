@@ -1,0 +1,31 @@
+﻿FIREFOX CERTIFICATE INSTALLATION GUIDE
+
+Step 1: Install CA Certificate in Firefox
+1. Open Firefox
+2. Go to Settings (about:preferences)
+3. Search for 'certificates'
+4. Click 'View Certificates'
+5. Go to 'Authorities' tab
+6. Click 'Import...'
+7. Select: certs\ca-cert.pem
+8. Check 'Trust this CA to identify websites'
+9. Click 'OK'
+
+Step 2: Configure Firefox Proxy
+1. Firefox Settings -> Network Settings
+2. Manual proxy configuration:
+   HTTP Proxy: 127.0.0.1:6969
+   HTTPS Proxy: 127.0.0.1:6969
+   Check: Use this proxy server for all protocols
+   No proxy for: localhost, 127.0.0.1, ::1
+
+NOTE: The "No proxy for" setting ensures you can still access:
+- Dashboard: http://localhost:3000
+- API: http://localhost:8000
+
+Step 3: Test HTTPS Interception
+1. Start Koh-Popo: .\kohStart.ps1
+2. Visit: https://httpbin.org/ip
+3. No certificate warnings!
+4. Check dashboard: http://localhost:3000
+

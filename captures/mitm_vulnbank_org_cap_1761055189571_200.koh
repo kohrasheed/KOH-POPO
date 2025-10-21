@@ -1,0 +1,42 @@
+{
+  "id": "mitm_cap_1761055189571_200",
+  "capture_id": "mitm_cap_1761055189571_200",
+  "timestamp": "2025-10-21T08:59:49.571188",
+  "method": "GET",
+  "url": "https://vulnbank.org/login",
+  "domain": "vulnbank.org",
+  "path": "/login",
+  "request_headers": {
+    "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:144.0) Gecko/20100101 Firefox/144.0",
+    "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "accept-language": "en-US,en;q=0.5",
+    "accept-encoding": "gzip, deflate, br, zstd",
+    "referer": "https://vulnbank.org/",
+    "upgrade-insecure-requests": "1",
+    "sec-fetch-dest": "document",
+    "sec-fetch-mode": "navigate",
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-user": "?1",
+    "priority": "u=0, i",
+    "te": "trailers"
+  },
+  "request_body": "",
+  "response_headers": {
+    "date": "Tue, 21 Oct 2025 13:59:49 GMT",
+    "content-type": "text/html; charset=utf-8",
+    "access-control-allow-origin": "*",
+    "server": "cloudflare",
+    "cf-cache-status": "DYNAMIC",
+    "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "server-timing": "cfCacheStatus;desc=\"DYNAMIC\", cfEdge;dur=10,cfOrigin;dur=294",
+    "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=lsZ35duVW%2Bb61DrNCyk8kq6p7yl87jN1fdNJTBjxbKfrFc7M9a6mDUNlMmFMlrXSopWZ7sn5O2bgBWz4Js%2FkJYlr%2BXScicpb6LUdeg%3D%3D\"}]}",
+    "content-encoding": "zstd",
+    "cf-ray": "99214712ae72ddab-DFW",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "response_body": "<!DOCTYPE html>\n<html>\n<head>\n    <title>Login - Vulnerable Bank</title>\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/static/favicon.svg\">\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/static/favicon-16.svg\" sizes=\"16x16\">\n    <link rel=\"stylesheet\" href=\"/static/style.css\">\n    <link rel=\"stylesheet\" href=\"/static/auth.css\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n</head>\n<body>\n    <div class=\"container\">\n        <h1>Welcome Back</h1>\n        <div id=\"message\"></div>\n        <!-- Vulnerability: No CSRF protection -->\n        <!-- Vulnerability: No rate limiting -->\n        <form id=\"loginForm\">\n            <input type=\"text\" name=\"username\" placeholder=\"Username\" required>\n            <input type=\"password\" name=\"password\" placeholder=\"Password\" required>\n            <button type=\"submit\">Login</button>\n        </form>\n        <div class=\"links\">\n            <a href=\"/register\">Don't have an account? Register</a>\n            <br>\n            <a href=\"/forgot-password\">Forgot Password? Reset here</a>\n        </div>\n    </div>\n\n    <script>\n        // Vulnerability: Token stored in localStorage\n        // Vulnerability: No XSS protection\n        document.addEventListener('DOMContentLoaded', function() {\n            document.getElementById('loginForm').addEventListener('submit', async (event) => {\n                event.preventDefault();\n                \n                const formData = new FormData(event.target);\n                const jsonData = {};\n                formData.forEach((value, key) => jsonData[key] = value);\n                \n                try {\n                    const response = await fetch('/login', {\n                        method: 'POST',\n                        headers: {\n                            'Content-Type': 'application/json'\n                        },\n                        body: JSON.stringify(jsonData)\n                    });\n                    \n                    const data = await response.json();\n                    \n                    if (data.status === 'success' && data.token) {\n                        // Vulnerability: Token stored in localStorage (intentionally vulnerable)\n                        localStorage.setItem('jwt_token', data.token);\n                        window.location.href = '/dashboard';\n                    } else {\n                        // Vulnerability: innerHTML used instead of textContent\n                        document.getElementById('message').innerHTML = data.message || 'Login failed';\n                        document.getElementById('message').style.color = 'red';\n                        document.getElementById('message').className = 'error';\n                    }\n                } catch (error) {\n                    document.getElementById('message').innerHTML = 'Login failed. Please try again.';\n                    document.getElementById('message').style.color = 'red';\n                    document.getElementById('message').className = 'error';\n                }\n            });\n        });\n    </script>\n<script defer src=\"https://static.cloudflareinsights.com/beacon.min.js/vcd15cbe7772f49c399c6a5babf22c1241717689176015\" integrity=\"sha512-ZpsOmlRQV6y907TI0dKBHq9Md29nnaEIPlkf84rnaERnq6zvWvPUqr2ft8M1aS28oN72PdrCzSjY4U6VaAw1EQ==\" data-cf-beacon='{\"version\":\"2024.11.0\",\"token\":\"33081947b1cc42c6af62c2c84d28a474\",\"r\":1,\"server_timing\":{\"name\":{\"cfCacheStatus\":true,\"cfEdge\":true,\"cfExtPri\":true,\"cfL4\":true,\"cfOrigin\":true,\"cfSpeedBrain\":true},\"location_startswith\":null}}' crossorigin=\"anonymous\"></script>\n</body>\n</html>",
+  "status_code": 200,
+  "proxy_type": "mitmproxy",
+  "content_type": "text/html; charset=utf-8",
+  "size": 3588
+}

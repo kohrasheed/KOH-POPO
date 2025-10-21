@@ -1,0 +1,151 @@
+# Default values for koh-popo.
+
+replicaCount: 1
+
+image:
+  repository: koh-popo/server
+  pullPolicy: IfNotPresent
+  tag: "latest"
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+podSecurityContext: {}
+securityContext: {}
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8000
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: koh-popo.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 250m
+    memory: 256Mi
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 100
+  targetCPUUtilizationPercentage: 80
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+# Koh-Popo specific configuration
+config:
+  database:
+    host: postgresql
+    port: 5432
+    name: kohp
+    user: kohp
+    password: ""
+  redis:
+    host: redis-master
+    port: 6379
+    database: 0
+  jwt:
+    secret: ""
+  cors:
+    origins:
+      - "http://localhost:3000"
+      - "https://koh-popo.local"
+  storage:
+    type: "filesystem"
+    path: "/app/artifacts"
+  
+# Worker configuration
+worker:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: koh-popo/worker
+    tag: "latest"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+    requests:
+      cpu: 500m
+      memory: 512Mi
+
+# UI configuration
+ui:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: koh-popo/ui
+    tag: "latest"
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 80
+  resources:
+    limits:
+      cpu: 100m
+      memory: 128Mi
+    requests:
+      cpu: 50m
+      memory: 64Mi
+
+# PostgreSQL configuration
+postgresql:
+  enabled: true
+  auth:
+    postgresPassword: "postgres123"
+    username: "kohp"
+    password: "kohp123"
+    database: "kohp"
+  primary:
+    persistence:
+      enabled: true
+      size: 8Gi
+
+# Redis configuration
+redis:
+  enabled: true
+  auth:
+    enabled: false
+  master:
+    persistence:
+      enabled: true
+      size: 8Gi
+
+# Monitoring
+monitoring:
+  enabled: false
+  prometheus:
+    enabled: false
+  grafana:
+    enabled: false
+
+# Plugins
+plugins:
+  sqlmap:
+    enabled: true
+    image: koh-popo/sqlmap:1.0.0
+  nikto:
+    enabled: false
+    image: koh-popo/nikto:1.0.0

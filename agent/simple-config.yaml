@@ -1,0 +1,18 @@
+port: 6969
+server_url: "http://localhost:8000"
+capture_dir: "./captures"
+buffer_size: 1000
+upload_interval: 30
+enable_ssl: true
+debug: true
+redacted_headers:
+  - "authorization"
+  - "cookie" 
+  - "x-api-key"
+domain_patterns:
+  - "*"
+transparent_proxy: true
+performance:
+  batch_size: 50
+  worker_threads: 4
+  compression_level: 6

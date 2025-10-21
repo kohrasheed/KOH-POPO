@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Verification</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #1a1a1a; color: #fff; }
+        .status { padding: 15px; margin: 10px 0; border-radius: 5px; }
+        .success { background: #2d5f3e; border-left: 4px solid #4caf50; }
+        .error { background: #5f2d2d; border-left: 4px solid #f44336; }
+        .info { background: #2d3d5f; border-left: 4px solid #2196f3; }
+        .metric { display: inline-block; margin: 10px 20px; padding: 10px; background: #333; border-radius: 5px; }
+        .metric-value { font-size: 2em; font-weight: bold; color: #4caf50; }
+        .metric-label { font-size: 0.9em; color: #aaa; }
+    </style>
+</head>
+<body>
+    <h1>🛡️ Koh-Popo Dashboard Status Verification</h1>
+    
+    <div id="system-status"></div>
+    <div id="metrics"></div>
+    <div id="endpoints-status"></div>
+    
+    <h2>📊 Quick Actions</h2>
+    <button onclick="window.open('http://localhost:3000', '_blank')" style="padding: 10px 20px; margin: 5px; background: #007acc; color: white; border: none; border-radius: 5px; cursor: pointer;">
+        🚀 Open Main Dashboard
+    </button>
+    <button onclick="window.open('http://localhost:3000/comprehensive-debug.html', '_blank')" style="padding: 10px 20px; margin: 5px; background: #dc3545; color: white; border: none; border-radius: 5px; cursor: pointer;">
+        🔧 Open Debug Tool
+    </button>
+    
+    <script>
+        async function checkSystemStatus() {
+            const statusDiv = document.getElementById('system-status');
+            const metricsDiv = document.getElementById('metrics');
+            const endpointsDiv = document.getElementById('endpoints-status');
+            
+            // Check all endpoints
+            const endpoints = [
+                { name: 'Captures', url: '/captures', expected: 'object with captures array' },
+                { name: 'Scans', url: '/api/v1/scans', expected: 'object with scans array' },
+                { name: 'Findings', url: '/api/v1/findings', expected: 'object with findings array' }
+            ];
+            
+            let metrics = {
+                captures: 0,
+                scans: 0,
+                findings: 0,
+                endpoints_working: 0
+            };
+            
+            let statusMessages = [];
+            
+            for (const endpoint of endpoints) {
+                try {
+                    const response = await fetch(`http://localhost:8000${endpoint.url}`);
+                    if (response.ok) {
+                        const data = await response.json();
+                        metrics.endpoints_working++;
+                        
+                        if (endpoint.name === 'Captures' && data.captures) {
+                            metrics.captures = data.captures.length;
+                            statusMessages.push({
+                                type: 'success',
+                                message: `✅ ${endpoint.name}: ${data.captures.length} items loaded successfully`
+                            });
+                        } else if (endpoint.name === 'Scans' && data.scans) {
+                            metrics.scans = data.scans.length;
+                            statusMessages.push({
+                                type: 'success',
+                                message: `✅ ${endpoint.name}: ${data.scans.length} items loaded successfully`
+                            });
+                        } else if (endpoint.name === 'Findings' && data.findings) {
+                            metrics.findings = data.findings.length;
+                            statusMessages.push({
+                                type: 'success',
+                                message: `✅ ${endpoint.name}: ${data.findings.length} items loaded successfully`
+                            });
+                        } else {
+                            statusMessages.push({
+                                type: 'error',
+                                message: `❌ ${endpoint.name}: Unexpected data structure`
+                            });
+                        }
+                    } else {
+                        statusMessages.push({
+                            type: 'error',
+                            message: `❌ ${endpoint.name}: HTTP ${response.status} ${response.statusText}`
+                        });
+                    }
+                } catch (error) {
+                    statusMessages.push({
+                        type: 'error',
+                        message: `❌ ${endpoint.name}: ${error.message}`
+                    });
+                }
+            }
+            
+            // Display metrics
+            metricsDiv.innerHTML = `
+                <h2>📈 System Metrics</h2>
+                <div class="metric">
+                    <div class="metric-value">${metrics.captures}</div>
+                    <div class="metric-label">Traffic Captures</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">${metrics.scans}</div>
+                    <div class="metric-label">Security Scans</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">${metrics.findings}</div>
+                    <div class="metric-label">Security Findings</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">${metrics.endpoints_working}/${endpoints.length}</div>
+                    <div class="metric-label">API Endpoints</div>
+                </div>
+            `;
+            
+            // Display status messages
+            statusDiv.innerHTML = '<h2>🔍 System Status</h2>' + 
+                statusMessages.map(msg => 
+                    `<div class="status ${msg.type}">${msg.message}</div>`
+                ).join('');
+            
+            // Overall system status
+            const overallStatus = metrics.endpoints_working === endpoints.length ? 'success' : 'error';
+            const overallMessage = overallStatus === 'success' 
+                ? '🎉 All systems operational! Dashboard should be working perfectly.'
+                : '⚠️ Some endpoints are not responding. Check the server status.';
+            
+            statusDiv.innerHTML += `<div class="status ${overallStatus}"><strong>${overallMessage}</strong></div>`;
+            
+            // Check proxy status
+            try {
+                const proxyCheck = await fetch('http://127.0.0.1:8080/health', { timeout: 5000 });
+                if (proxyCheck.ok) {
+                    statusDiv.innerHTML += '<div class="status success">✅ IAST Proxy Agent: Running on port 8080</div>';
+                } else {
+                    statusDiv.innerHTML += '<div class="status error">❌ IAST Proxy Agent: Not responding on port 8080</div>';
+                }
+            } catch (error) {
+                statusDiv.innerHTML += '<div class="status error">❌ IAST Proxy Agent: Not running or not accessible on port 8080</div>';
+            }
+            
+            // Dashboard URL validation
+            endpointsDiv.innerHTML = `
+                <h2>🌐 Service URLs</h2>
+                <div class="status info">📊 Dashboard: <a href="http://localhost:3000" target="_blank" style="color: #2196f3;">http://localhost:3000</a></div>
+                <div class="status info">🔌 FastAPI Server: <a href="http://localhost:8000/docs" target="_blank" style="color: #2196f3;">http://localhost:8000/docs</a></div>
+                <div class="status info">🛡️ IAST Proxy: http://127.0.0.1:8080 (System Proxy)</div>
+            `;
+        }
+        
+        // Run check on load
+        checkSystemStatus();
+        
+        // Auto-refresh every 30 seconds
+        setInterval(checkSystemStatus, 30000);
+    </script>
+</body>
+</html>

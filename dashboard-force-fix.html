@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Koh-Popo Dashboard - Force Fix</title>
+    <link rel="stylesheet" href="dark-theme.css">
+    <style>
+        .dashboard-header {
+            background: linear-gradient(135deg, var(--dark-accent-purple), var(--dark-accent-blue));
+            color: white;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+        .dashboard-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        .capture-item {
+            background: var(--dark-bg-secondary);
+            border: 1px solid var(--dark-border);
+            border-radius: 6px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .capture-item:hover {
+            background: var(--dark-bg-hover);
+            border-color: var(--dark-accent-purple);
+        }
+        .capture-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .capture-filename {
+            font-family: monospace;
+            color: var(--dark-accent-blue);
+            font-size: 0.9rem;
+        }
+        .capture-size {
+            background: var(--dark-bg-tertiary);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            color: var(--dark-text-secondary);
+        }
+        .capture-date {
+            font-size: 0.85rem;
+            color: var(--dark-text-muted);
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: var(--dark-card-bg);
+            border: 1px solid var(--dark-card-border);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark-accent-blue);
+            display: block;
+        }
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--dark-text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 8px;
+        }
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            color: var(--dark-text-secondary);
+        }
+        .loading::after {
+            content: "";
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--dark-border);
+            border-top-color: var(--dark-accent-blue);
+            border-radius: 50%;
+            margin-left: 10px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .error-message {
+            background: rgba(248, 81, 73, 0.1);
+            border: 1px solid var(--status-error);
+            color: var(--status-error);
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+            margin: 20px 0;
+        }
+        .success-message {
+            background: rgba(76, 175, 80, 0.1);
+            border: 1px solid var(--status-success);
+            color: var(--status-success);
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+            margin: 20px 0;
+        }
+        .refresh-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--dark-accent-purple);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 56px;
+            height: 56px;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+            z-index: 1000;
+        }
+        .refresh-btn:hover {
+            background: var(--dark-accent-blue);
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body class="dark-theme">
+    <div class="container">
+        <div class="dashboard-header fade-in">
+            <h1 class="dashboard-title">Koh-Popo Security Dashboard</h1>
+            <p class="dashboard-subtitle">Traffic Capture Analysis - FORCE FIX VERSION</p>
+        </div>
+
+        <div class="stats-grid fade-in">
+            <div class="stat-card">
+                <span class="stat-number" id="totalCaptures">-</span>
+                <div class="stat-label">Total Captures</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="apiStatus">-</span>
+                <div class="stat-label">API Status</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="debugInfo">-</span>
+                <div class="stat-label">Debug Info</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="lastUpdate">-</span>
+                <div class="stat-label">Last Updated</div>
+            </div>
+        </div>
+
+        <div class="card slide-in">
+            <div class="card-header">
+                <h2 class="card-title">🔍 Traffic Captures - Force Fix Test</h2>
+            </div>
+            
+            <div id="capturesList">
+                <div class="loading">Loading captures...</div>
+            </div>
+        </div>
+
+        <div id="debugLog" style="background: #333; padding: 15px; margin: 20px 0; border-radius: 8px; font-family: monospace; font-size: 0.9rem; max-height: 300px; overflow-y: auto;"></div>
+    </div>
+
+    <button class="refresh-btn" onclick="loadCaptures()" title="Refresh data">
+        🔄
+    </button>
+
+    <script>
+        function debugLog(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            const logDiv = document.getElementById('debugLog');
+            logDiv.innerHTML += `[${timestamp}] ${message}<br>`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+            console.log(`[${timestamp}] ${message}`);
+        }
+
+        function formatDate(dateString) {
+            try {
+                const date = new Date(dateString);
+                return date.toLocaleString();
+            } catch (e) {
+                return dateString || 'Unknown';
+            }
+        }
+
+        async function loadCaptures() {
+            const capturesList = document.getElementById('capturesList');
+            
+            try {
+                debugLog('🔄 Starting capture loading process...');
+                capturesList.innerHTML = '<div class="loading">Connecting to API...</div>';
+                
+                // Test API health
+                debugLog('📡 Testing API health...');
+                const healthResponse = await fetch('http://localhost:8000/health');
+                debugLog(`📡 Health response: ${healthResponse.status} ${healthResponse.statusText}`);
+                
+                if (!healthResponse.ok) {
+                    throw new Error(`API server not responding (${healthResponse.status})`);
+                }
+                
+                document.getElementById('apiStatus').textContent = '✓';
+                capturesList.innerHTML = '<div class="loading">Fetching captures...</div>';
+                
+                // Get captures
+                debugLog('📡 Fetching captures from API...');
+                const capturesResponse = await fetch('http://localhost:8000/captures?limit=200');
+                debugLog(`📡 Captures response: ${capturesResponse.status} ${capturesResponse.statusText}`);
+                
+                if (!capturesResponse.ok) {
+                    throw new Error(`Captures endpoint failed (${capturesResponse.status})`);
+                }
+                
+                const data = await capturesResponse.json();
+                debugLog(`📊 API response keys: ${Object.keys(data).join(', ')}`);
+                debugLog(`📊 Total from API: ${data.total}`);
+                debugLog(`📊 Status: ${data.status}`);
+                debugLog(`📊 Message: ${data.message}`);
+                
+                // FORCE FIX: Always use data.captures regardless of checks
+                const captures = data.captures;
+                debugLog(`📊 Captures variable type: ${typeof captures}`);
+                debugLog(`📊 Captures is array: ${Array.isArray(captures)}`);
+                debugLog(`📊 Captures length: ${captures ? captures.length : 'null/undefined'}`);
+                
+                document.getElementById('totalCaptures').textContent = captures ? captures.length : 0;
+                document.getElementById('debugInfo').textContent = `${captures ? captures.length : 0}`;
+                
+                // CRITICAL: Skip the length === 0 check entirely
+                if (!captures || !Array.isArray(captures)) {
+                    debugLog('❌ Captures is not a valid array');
+                    throw new Error('Captures data is not a valid array');
+                }
+                
+                if (captures.length === 0) {
+                    debugLog('⚠️ Captures length is 0 - but we would show captures anyway');
+                    // Don't return here - force display anyway for debugging
+                }
+                
+                debugLog(`🎯 FORCE RENDERING ${captures.length} captures...`);
+                
+                // Generate captures HTML
+                const capturesHTML = captures
+                    .slice(0, 20) // Show first 20 for testing
+                    .map((capture, index) => {
+                        const timestamp = capture.timestamp || capture.created_at || new Date().toISOString();
+                        const method = capture.method || 'GET';
+                        const statusCode = capture.status_code || '200';
+                        const domain = capture.domain || 'Unknown';
+                        const filename = capture.filename || capture.id || `capture_${index}`;
+                        
+                        return `
+                        <div class="capture-item" onclick="alert('Clicked: ${filename}')">
+                            <div class="capture-meta">
+                                <div class="capture-filename">${filename}</div>
+                                <div class="capture-size">${method} ${statusCode}</div>
+                            </div>
+                            <div class="capture-date">
+                                🌐 ${domain} • 🕒 ${formatDate(timestamp)}
+                            </div>
+                        </div>
+                        `;
+                    }).join('');
+
+                debugLog(`✅ Generated HTML length: ${capturesHTML.length} characters`);
+                
+                if (capturesHTML.length === 0) {
+                    debugLog('❌ Generated HTML is empty!');
+                    capturesList.innerHTML = '<div class="error-message">Generated HTML is empty - check capture data structure</div>';
+                } else {
+                    capturesList.innerHTML = capturesHTML;
+                    debugLog('✅ Captures displayed successfully');
+                }
+                
+            } catch (error) {
+                debugLog(`❌ Error: ${error.message}`);
+                capturesList.innerHTML = `
+                    <div class="error-message">
+                        <h3>❌ Failed to Load Captures</h3>
+                        <p><strong>Error:</strong> ${error.message}</p>
+                        <button onclick="loadCaptures()" style="margin-top: 10px; padding: 8px 16px; background: var(--dark-accent-blue); color: white; border: none; border-radius: 4px; cursor: pointer;">
+                            🔄 Retry
+                        </button>
+                    </div>
+                `;
+                document.getElementById('totalCaptures').textContent = '?';
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            debugLog('🚀 Force Fix Dashboard initialized');
+            setTimeout(loadCaptures, 500);
+            
+            setInterval(() => {
+                document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+# Debug Configuration for IAST Agent
+agent:
+  domain_patterns:
+    - "example.com"
+    - "*.test.local"
+    - "localhost:*"
+    - "127.0.0.1:*"
+    - "*"  # Capture everything for testing
+  retention_days: 7
+  redact:
+    headers:
+      - "authorization"
+      - "cookie"
+    body_patterns:
+      - "password"
+      - "secret"
+
+proxy:
+  port: 6969
+  host: "0.0.0.0"
+
+capture:
+  output_dir: "./captures"
+  file_prefix: "debug-capture"
+  max_file_size: "100MB"
+  rotation_interval: "1h"
+
+server:
+  url: "http://localhost:8000"
+  auto_upload: false  # Disable for testing
+  upload_interval: "5m"
+  api_key: ""
+  max_retries: 3
+  timeout_seconds: 30
+
+logging:
+  level: "debug"  # Enable debug logging
+  format: "json"
+  file: ""

@@ -1,0 +1,28 @@
+port: 6969
+server_url: "http://localhost:8000"
+capture_dir: "./captures"
+buffer_size: 1000
+upload_interval: 30
+enable_ssl: true
+debug: true  # Enable debug to see HTTPS interception
+redacted_headers:
+  - "authorization"
+  - "cookie" 
+  - "x-api-key"
+  - "x-csrf-token"
+  - "session"
+domain_patterns:
+  - "*"  # Capture ALL domains - with localhost exclusion in code
+transparent_proxy: true
+performance:
+  batch_size: 50
+  worker_threads: 4
+  compression_level: 6
+# TLS certificate paths for HTTPS interception
+ca_cert_path: "../certs/ca-cert.pem"
+proxy_cert_path: "../certs/proxy-cert.pem"
+proxy_key_path: "../certs/proxy-key.pem"
+
+# New safety options
+tunnel_only_mode: false    # Set to true for safer tunnel-only operation
+http_only_mode: false      # Set to true to block HTTPS entirely

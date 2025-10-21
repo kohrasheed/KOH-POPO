@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>API Connection Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #1a1a1a; color: white; }
+        .result { margin: 10px 0; padding: 10px; border-radius: 5px; }
+        .success { background: #2d5a2d; }
+        .error { background: #5a2d2d; }
+        .info { background: #2d2d5a; }
+        button { padding: 10px 20px; margin: 5px; background: #4a4a4a; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #6a6a6a; }
+        pre { background: #333; padding: 10px; border-radius: 5px; overflow-x: auto; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Koh-Popo API Connection Test</h1>
+    
+    <button onclick="testHealth()">Test Health Endpoint</button>
+    <button onclick="testCaptures()">Test Captures Endpoint</button>
+    <button onclick="testCORS()">Test CORS</button>
+    <button onclick="clearResults()">Clear Results</button>
+    
+    <div id="results"></div>
+
+    <script>
+        function addResult(type, title, content) {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `result ${type}`;
+            div.innerHTML = `<h3>${title}</h3><pre>${content}</pre>`;
+            results.appendChild(div);
+        }
+
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+        }
+
+        async function testHealth() {
+            try {
+                addResult('info', '🔍 Testing Health Endpoint', 'Making request to http://localhost:8000/health...');
+                
+                const response = await fetch('http://localhost:8000/health', {
+                    method: 'GET',
+                    mode: 'cors',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const responseInfo = {
+                    status: response.status,
+                    statusText: response.statusText,
+                    ok: response.ok,
+                    headers: Object.fromEntries([...response.headers.entries()])
+                };
+                
+                addResult('info', '📊 Response Details', JSON.stringify(responseInfo, null, 2));
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                addResult('success', '✅ Health Check Success', JSON.stringify(data, null, 2));
+                
+            } catch (error) {
+                addResult('error', '❌ Health Check Failed', `Error: ${error.message}\nType: ${error.name}\nStack: ${error.stack}`);
+            }
+        }
+
+        async function testCaptures() {
+            try {
+                addResult('info', '🔍 Testing Captures Endpoint', 'Making request to http://localhost:8000/captures?limit=1...');
+                
+                const response = await fetch('http://localhost:8000/captures?limit=1', {
+                    method: 'GET',
+                    mode: 'cors',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                addResult('success', '✅ Captures Test Success', `Found ${data.captures ? data.captures.length : 0} captures\n\n${JSON.stringify(data, null, 2).substring(0, 1000)}...`);
+                
+            } catch (error) {
+                addResult('error', '❌ Captures Test Failed', `Error: ${error.message}\nType: ${error.name}`);
+            }
+        }
+
+        async function testCORS() {
+            try {
+                addResult('info', '🔍 Testing CORS Configuration', 'Making CORS preflight test...');
+                
+                // Test with OPTIONS request to check CORS headers
+                const response = await fetch('http://localhost:8000/health', {
+                    method: 'OPTIONS',
+                    headers: {
+                        'Origin': 'http://localhost:3000',
+                        'Access-Control-Request-Method': 'GET',
+                        'Access-Control-Request-Headers': 'Content-Type'
+                    }
+                });
+                
+                const corsHeaders = {
+                    'access-control-allow-origin': response.headers.get('access-control-allow-origin'),
+                    'access-control-allow-methods': response.headers.get('access-control-allow-methods'),
+                    'access-control-allow-headers': response.headers.get('access-control-allow-headers'),
+                    'access-control-allow-credentials': response.headers.get('access-control-allow-credentials')
+                };
+                
+                addResult('success', '✅ CORS Headers', JSON.stringify(corsHeaders, null, 2));
+                
+            } catch (error) {
+                addResult('error', '❌ CORS Test Failed', `Error: ${error.message}`);
+            }
+        }
+
+        // Auto-run tests when page loads
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                testHealth();
+                setTimeout(() => testCaptures(), 1000);
+                setTimeout(() => testCORS(), 2000);
+            }, 500);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+{
+  "id": "mitm_cap_1761056332579_304",
+  "capture_id": "mitm_cap_1761056332579_304",
+  "timestamp": "2025-10-21T09:18:52.580328",
+  "method": "GET",
+  "url": "https://ads-img.mozilla.org/v1/images?image_data=CnAKbmh0dHBzOi8vYW1wLWFzc2V0LjQ1dHUxYzAuY29tL2Fzc2V0cy8xNDMyL2ZkNWJjODZjYjRjODg1MDgyZTY2ZGY4NzdlYjQ0OTRjZWIyYzY2ZDc2ODVlMzdhODIwNDAxYjQ3NzI4MzUwOTEuanBnEiDbDveiYPQFQ7g2IKeCTiQbPNJ-jP2XW0pTEX0dzb5N3w",
+  "domain": "ads-img.mozilla.org",
+  "path": "/v1/images?image_data=CnAKbmh0dHBzOi8vYW1wLWFzc2V0LjQ1dHUxYzAuY29tL2Fzc2V0cy8xNDMyL2ZkNWJjODZjYjRjODg1MDgyZTY2ZGY4NzdlYjQ0OTRjZWIyYzY2ZDc2ODVlMzdhODIwNDAxYjQ3NzI4MzUwOTEuanBnEiDbDveiYPQFQ7g2IKeCTiQbPNJ-jP2XW0pTEX0dzb5N3w",
+  "request_headers": {
+    "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:144.0) Gecko/20100101 Firefox/144.0",
+    "accept": "image/avif,image/webp,image/png,image/svg+xml,image/*;q=0.8,*/*;q=0.5",
+    "accept-language": "en-US,en;q=0.5",
+    "accept-encoding": "gzip, deflate, br, zstd",
+    "sec-fetch-dest": "image",
+    "sec-fetch-mode": "no-cors",
+    "sec-fetch-site": "cross-site",
+    "if-modified-since": "Mon, 28 Oct 2024 21:02:17 GMT",
+    "if-none-match": "\"40fbf85b2735072a003eaa484e7d0f3f:1730149337.717675\"",
+    "priority": "u=4, i",
+    "te": "trailers"
+  },
+  "request_body": "",
+  "response_headers": {
+    "date": "Tue, 21 Oct 2025 13:33:36 GMT",
+    "etag": "\"40fbf85b2735072a003eaa484e7d0f3f:1730149337.717675\"",
+    "cache-control": "public,max-age=3600",
+    "age": "2716",
+    "x-cache-hit": "hit",
+    "alt-svc": "clear"
+  },
+  "response_body": "",
+  "status_code": 304,
+  "proxy_type": "mitmproxy",
+  "content_type": "",
+  "size": 0
+}

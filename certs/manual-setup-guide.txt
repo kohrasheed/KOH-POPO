@@ -1,0 +1,21 @@
+﻿# Manual Setup for Firefox + Koh-Popo (Port 6969)
+
+Option 1: Accept Certificate Warnings (Quick)
+1. Configure Firefox proxy to 127.0.0.1:6969
+2. Visit HTTPS sites
+3. Click Advanced > Accept Risk and Continue
+4. Repeat for each new domain
+
+Option 2: Install OpenSSL and Generate Certificates
+1. Install OpenSSL from: https://slproweb.com/products/Win32OpenSSL.html
+2. Add to PATH: C:\Program Files\OpenSSL-Win64\bin
+3. Re-run: .\generate-certs.ps1
+
+Option 3: Use HTTP Sites Only
+Test with: http://httpbin.org/ip
+
+Firefox Proxy Setup:
+Settings > Network Settings > Manual proxy:
+- HTTP Proxy: 127.0.0.1 Port: 6969
+- HTTPS Proxy: 127.0.0.1 Port: 6969
+- Use this proxy server for all protocols: Yes

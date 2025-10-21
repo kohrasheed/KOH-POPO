@@ -1,0 +1,71 @@
+agent:
+  domain_patterns:
+    - "*.test.com"
+    - "*.dev.local"
+  retention_days: 7
+  redact:
+    headers:
+      - Authorization
+      - Cookie
+      - X-API-Key
+    body_fields:
+      - password
+      - ssn
+      - credit_card
+  upload:
+    endpoint: "https://kohp.example.com/api/v1/upload"
+    auth_type: token
+    token: "${KOHP_API_TOKEN}"
+  output:
+    directory: "./captures"
+    format: "json"
+  sampling:
+    enabled: false
+    rate: 1.0  # 1.0 = 100% capture
+
+server:
+  host: "0.0.0.0"
+  port: 8000
+  db_url: "postgresql://kohp:password@localhost:5432/kohp"
+  redis_url: "redis://localhost:6379/0"
+  artifact_bucket: "s3://kohp-artifacts"
+  jwt_secret: "${JWT_SECRET}"
+  cors_origins:
+    - "http://localhost:3000"
+    - "https://kohp.example.com"
+
+queue:
+  type: redis
+  url: "redis://localhost:6379/0"
+  max_retries: 3
+  retry_delay: 60
+
+plugins:
+  sqlmap:
+    enabled: true
+    allow_exploit: false
+    timeout_seconds: 300
+    image: "kohp-plugins/sqlmap:latest"
+  nikto:
+    enabled: false
+    timeout_seconds: 600
+    image: "kohp-plugins/nikto:latest"
+
+security:
+  max_file_size_mb: 50
+  allowed_file_extensions:
+    - ".koh"
+  scan_timeout_minutes: 30
+  max_concurrent_scans: 5
+
+logging:
+  level: "info"
+  format: "json"
+  
+monitoring:
+  prometheus:
+    enabled: true
+    port: 9090
+  jaeger:
+    enabled: false
+    endpoint: "http://localhost:14268/api/traces"

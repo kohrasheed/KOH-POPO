@@ -1,0 +1,42 @@
+{
+  "id": "mitm_cap_1761054249492_304",
+  "capture_id": "mitm_cap_1761054249492_304",
+  "timestamp": "2025-10-21T08:44:09.494324",
+  "method": "GET",
+  "url": "https://vulnbank.org/static/style.css",
+  "domain": "vulnbank.org",
+  "path": "/static/style.css",
+  "request_headers": {
+    "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:144.0) Gecko/20100101 Firefox/144.0",
+    "accept": "text/css,*/*;q=0.1",
+    "accept-language": "en-US,en;q=0.5",
+    "accept-encoding": "gzip, deflate, br, zstd",
+    "referer": "https://vulnbank.org/",
+    "sec-fetch-dest": "style",
+    "sec-fetch-mode": "no-cors",
+    "sec-fetch-site": "same-origin",
+    "if-modified-since": "Mon, 13 Oct 2025 18:26:24 GMT",
+    "priority": "u=2",
+    "te": "trailers"
+  },
+  "request_body": "",
+  "response_headers": {
+    "date": "Tue, 21 Oct 2025 13:44:09 GMT",
+    "content-disposition": "inline; filename=style.css",
+    "access-control-allow-origin": "*",
+    "server": "cloudflare",
+    "last-modified": "Mon, 13 Oct 2025 18:26:24 GMT",
+    "cache-control": "max-age=14400",
+    "cf-cache-status": "REVALIDATED",
+    "vary": "accept-encoding",
+    "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=1TqhDhi6iHnixqPJKvWGZ%2F5QjY0DckbcbhOz7F%2FfkqR9Y1qLr4S7KEL%2F%2FEDisEeaV7naZXy4C%2Fg1yp%2Faol3HTc8QTnrv84sQRU1A7g%3D%3D\"}]}",
+    "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "cf-ray": "9921301fbdc6f0aa-DFW",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "response_body": "",
+  "status_code": 304,
+  "proxy_type": "mitmproxy",
+  "content_type": "",
+  "size": 0
+}

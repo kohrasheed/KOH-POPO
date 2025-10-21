@@ -1,0 +1,58 @@
+FIREFOX PROXY SETUP FOR KOH-POPO IAST AGENT
+==============================================
+
+STEP 1: Open Firefox Proxy Settings
+------------------------------------
+1. Open Firefox
+2. Click the hamburger menu (≡) in the top-right corner
+3. Click "Settings"
+4. Scroll down to "Network Settings"
+5. Click "Settings..." button
+
+STEP 2: Configure Manual Proxy
+-------------------------------
+1. Select "Manual proxy configuration"
+2. Fill in these EXACT settings:
+
+   HTTP Proxy: 127.0.0.1    Port: 6969
+   HTTPS Proxy: 127.0.0.1   Port: 6969
+   
+   ✅ CHECK: "Use this proxy server for all protocols"
+   
+3. In "No proxy for:" field, enter:
+   localhost,127.0.0.1,::1
+
+4. ✅ CHECK: "Proxy DNS when using SOCKS v5"
+
+STEP 3: Certificate Setup for HTTPS
+------------------------------------
+1. Go to Firefox Settings > Privacy & Security
+2. Scroll to "Certificates" section
+3. Click "View Certificates..."
+4. Click "Authorities" tab
+5. Click "Import..."
+6. Navigate to: C:\Users\kohra\My project\koh-popo\certs\
+7. Select "ca-cert.pem"
+8. ✅ CHECK: "Trust this CA to identify websites"
+9. Click "OK"
+
+STEP 4: Test Configuration
+--------------------------
+1. Visit: http://httpbin.org/ip
+2. Visit: https://httpbin.org/ip
+3. Visit: https://www.expedia.co.jp
+4. Check capture files in dashboard
+
+TROUBLESHOOTING
+---------------
+- If HTTPS sites show certificate errors, install ca-cert.pem
+- If sites don't load at all, verify proxy settings
+- If getting 404 errors, the domain might not be in whitelist
+- Check agent logs for "Domain X matches pattern"
+
+CURRENT AGENT STATUS
+--------------------
+✅ Agent listening on: 127.0.0.1:6969
+✅ Domain patterns: * (ALL domains)
+✅ HTTPS support: Enabled with TLS termination
+✅ Localhost exclusion: Active (prevents loops)

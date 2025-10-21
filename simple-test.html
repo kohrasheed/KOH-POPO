@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Dashboard Test</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            padding: 20px; 
+            background: #1a1a1a; 
+            color: white; 
+        }
+        .result { 
+            margin: 10px 0; 
+            padding: 15px; 
+            border-radius: 5px; 
+            border: 1px solid #444;
+        }
+        .success { background: #2d5a2d; }
+        .error { background: #5a2d2d; }
+        .loading { background: #2d2d5a; }
+        .capture { 
+            background: #333; 
+            margin: 5px 0; 
+            padding: 10px; 
+            border-radius: 3px; 
+            cursor: pointer;
+        }
+        .capture:hover { background: #444; }
+        button { 
+            padding: 10px 20px; 
+            margin: 5px; 
+            background: #4a4a4a; 
+            color: white; 
+            border: none; 
+            border-radius: 5px; 
+            cursor: pointer; 
+        }
+        button:hover { background: #6a6a6a; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Simple Dashboard Test</h1>
+    
+    <button onclick="loadCaptures()">Load Captures</button>
+    <button onclick="testAPI()">Test API</button>
+    <button onclick="clearResults()">Clear</button>
+    
+    <div id="results"></div>
+    <div id="captures"></div>
+
+    <script>
+        function log(type, message) {
+            const div = document.createElement('div');
+            div.className = `result ${type}`;
+            div.innerHTML = `<strong>${new Date().toLocaleTimeString()}</strong> - ${message}`;
+            document.getElementById('results').appendChild(div);
+            console.log(`[${type}]`, message);
+        }
+
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+            document.getElementById('captures').innerHTML = '';
+        }
+
+        async function testAPI() {
+            try {
+                log('loading', 'Testing API connection...');
+                
+                const response = await fetch('http://localhost:8000/health');
+                log('success', `API Health Response: ${response.status} ${response.statusText}`);
+                
+                const data = await response.json();
+                log('success', `API Health Data: ${JSON.stringify(data)}`);
+                
+            } catch (error) {
+                log('error', `API Test Failed: ${error.message}`);
+            }
+        }
+
+        async function loadCaptures() {
+            const capturesDiv = document.getElementById('captures');
+            
+            try {
+                log('loading', 'Loading captures from API...');
+                capturesDiv.innerHTML = '<div class="loading">Loading captures...</div>';
+                
+                const response = await fetch('http://localhost:8000/captures?limit=10');
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                const captures = data.captures || [];
+                
+                log('success', `Loaded ${captures.length} captures successfully`);
+                
+                if (captures.length === 0) {
+                    capturesDiv.innerHTML = '<div class="result">No captures found</div>';
+                    return;
+                }
+                
+                const capturesHTML = captures.map(capture => {
+                    const timestamp = new Date(capture.timestamp || capture.created_at || Date.now()).toLocaleString();
+                    return `
+                        <div class="capture" onclick="showCapture('${capture.id}')">
+                            <strong>${capture.filename || capture.id}</strong><br>
+                            <small>${capture.method} ${capture.path || 'Unknown'} • ${timestamp}</small>
+                        </div>
+                    `;
+                }).join('');
+                
+                capturesDiv.innerHTML = '<h3>📦 Recent Captures:</h3>' + capturesHTML;
+                
+            } catch (error) {
+                log('error', `Failed to load captures: ${error.message}`);
+                capturesDiv.innerHTML = `<div class="result error">Error: ${error.message}</div>`;
+            }
+        }
+
+        function showCapture(captureId) {
+            log('loading', `Showing details for capture: ${captureId}`);
+            // Here you would normally show a modal or details view
+        }
+
+        // Auto-load on page start
+        window.addEventListener('load', function() {
+            log('success', 'Simple dashboard test loaded');
+            setTimeout(testAPI, 500);
+            setTimeout(loadCaptures, 1000);
+        });
+    </script>
+</body>
+</html>

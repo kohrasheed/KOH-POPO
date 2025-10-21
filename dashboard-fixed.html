@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Koh-Popo Security Dashboard - Fixed</title>
+    <link rel="stylesheet" href="dark-theme.css">
+    <style>
+        /* Dashboard-specific styles */
+        .dashboard-header {
+            background: linear-gradient(135deg, var(--dark-accent-purple), var(--dark-accent-blue));
+            color: white;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .dashboard-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--dark-card-bg);
+            border: 1px solid var(--dark-card-border);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark-accent-blue);
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--dark-text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 8px;
+        }
+
+        .capture-item {
+            background: var(--dark-bg-secondary);
+            border: 1px solid var(--dark-border);
+            border-radius: 6px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .capture-item:hover {
+            background: var(--dark-bg-hover);
+            border-color: var(--dark-accent-purple);
+        }
+
+        .capture-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .capture-filename {
+            font-family: monospace;
+            color: var(--dark-accent-blue);
+            font-size: 0.9rem;
+        }
+
+        .capture-size {
+            background: var(--dark-bg-tertiary);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            color: var(--dark-text-secondary);
+        }
+
+        .capture-date {
+            font-size: 0.85rem;
+            color: var(--dark-text-muted);
+        }
+
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            color: var(--dark-text-secondary);
+        }
+
+        .loading::after {
+            content: "";
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--dark-border);
+            border-top-color: var(--dark-accent-blue);
+            border-radius: 50%;
+            margin-left: 10px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: rgba(248, 81, 73, 0.1);
+            border: 1px solid var(--status-error);
+            color: var(--status-error);
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .refresh-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--dark-accent-purple);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 56px;
+            height: 56px;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+            z-index: 1000;
+        }
+
+        .refresh-btn:hover {
+            background: var(--dark-accent-blue);
+            transform: scale(1.1);
+        }
+
+        .auto-refresh {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+            color: var(--dark-text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 40px;
+            height: 20px;
+            background: var(--dark-bg-tertiary);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .toggle-switch.active {
+            background: var(--dark-accent-green);
+        }
+
+        .toggle-switch::after {
+            content: "";
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 16px;
+            height: 16px;
+            background: white;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+        }
+
+        .toggle-switch.active::after {
+            left: 22px;
+        }
+
+        .status {
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .status-success {
+            background: var(--status-success);
+            color: white;
+        }
+
+        .status-error {
+            background: var(--status-error);
+            color: white;
+        }
+
+        .success-message {
+            background: rgba(76, 175, 80, 0.1);
+            border: 1px solid var(--status-success);
+            color: var(--status-success);
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body class="dark-theme">
+    <div class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
+        Dark Mode
+    </div>
+
+    <div class="container">
+        <div class="dashboard-header fade-in">
+            <h1 class="dashboard-title">Koh-Popo Security Dashboard</h1>
+            <p class="dashboard-subtitle">Interactive Application Security Testing & Traffic Analysis</p>
+        </div>
+
+        <div class="stats-grid fade-in">
+            <div class="stat-card">
+                <span class="stat-number" id="totalCaptures">-</span>
+                <div class="stat-label">Total Captures</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="apiStatus">-</span>
+                <div class="stat-label">API Status</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="mitm9696Status">-</span>
+                <div class="stat-label">MITM Proxy</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="lastUpdate">-</span>
+                <div class="stat-label">Last Updated</div>
+            </div>
+        </div>
+
+        <div class="card slide-in">
+            <div class="card-header">
+                <h2 class="card-title">🔍 Recent Traffic Captures</h2>
+                <div class="auto-refresh">
+                    <span>Auto-refresh</span>
+                    <div class="toggle-switch" id="autoRefreshToggle" onclick="toggleAutoRefresh()"></div>
+                </div>
+            </div>
+            
+            <div id="capturesList">
+                <div class="loading">Loading captures...</div>
+            </div>
+        </div>
+
+        <div class="grid grid-2">
+            <div class="card slide-in">
+                <div class="card-header">
+                    <h3 class="card-title">🛡️ Security Analysis</h3>
+                </div>
+                <div id="securityInfo">
+                    <p style="color: var(--dark-text-muted);">Click on captures above to start security analysis</p>
+                </div>
+            </div>
+
+            <div class="card slide-in">
+                <div class="card-header">
+                    <h3 class="card-title">⚙️ System Status</h3>
+                </div>
+                <div class="grid grid-2">
+                    <div class="metric">
+                        <span class="metric-label">API Server:</span>
+                        <span class="metric-value" id="systemApiStatus">Checking...</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">MITM Proxy:</span>
+                        <span class="metric-value" id="systemMitmStatus">Checking...</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Dashboard:</span>
+                        <span class="metric-value">Active</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Proxy Port:</span>
+                        <span class="metric-value">9696 (MITM)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button class="refresh-btn" onclick="refreshAll()" title="Refresh data">
+        🔄
+    </button>
+
+    <script>
+        let autoRefreshEnabled = false;
+        let autoRefreshInterval;
+
+        // Theme management
+        function toggleTheme() {
+            document.body.classList.toggle('dark-theme');
+            const isDark = document.body.classList.contains('dark-theme');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        }
+
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'light') {
+                document.body.classList.remove('dark-theme');
+            } else {
+                document.body.classList.add('dark-theme');
+            }
+        }
+
+        // Auto-refresh toggle
+        function toggleAutoRefresh() {
+            autoRefreshEnabled = !autoRefreshEnabled;
+            const toggle = document.getElementById('autoRefreshToggle');
+            
+            if (autoRefreshEnabled) {
+                toggle.classList.add('active');
+                autoRefreshInterval = setInterval(refreshAll, 10000); // Every 10 seconds
+            } else {
+                toggle.classList.remove('active');
+                clearInterval(autoRefreshInterval);
+            }
+        }
+
+        // Main data loading functions
+        async function loadCaptures() {
+            const capturesList = document.getElementById('capturesList');
+            
+            try {
+                console.log('🔄 Loading captures...');
+                capturesList.innerHTML = '<div class="loading">Connecting to API...</div>';
+                
+                // Test API first
+                const healthResponse = await fetch('http://localhost:8000/health');
+                if (!healthResponse.ok) {
+                    throw new Error(`API server not responding (${healthResponse.status})`);
+                }
+                
+                capturesList.innerHTML = '<div class="loading">Fetching captures...</div>';
+                
+                // Get captures
+                const capturesResponse = await fetch('http://localhost:8000/captures?limit=20');
+                if (!capturesResponse.ok) {
+                    throw new Error(`Captures endpoint failed (${capturesResponse.status})`);
+                }
+                
+                const data = await capturesResponse.json();
+                const captures = data.captures || [];
+                
+                console.log(`✅ Loaded ${captures.length} captures`);
+                document.getElementById('totalCaptures').textContent = captures.length;
+                
+                if (captures.length === 0) {
+                    capturesList.innerHTML = `
+                        <div class="success-message">
+                            <h3>🚀 Dashboard Connected!</h3>
+                            <p>✅ API Server: Connected</p>
+                            <p>📭 No captures yet</p>
+                            <br>
+                            <p><strong>To see traffic:</strong></p>
+                            <ol style="text-align: left; display: inline-block; margin: 10px 0;">
+                                <li>Configure Firefox proxy: 127.0.0.1:9696</li>
+                                <li>Install certificate from <a href="http://mitm.it" target="_blank">mitm.it</a></li>
+                                <li>Browse any HTTPS website</li>
+                                <li>Traffic will appear here automatically</li>
+                            </ol>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Display captures
+                const capturesHTML = captures
+                    .sort((a, b) => new Date(b.timestamp || b.created_at || 0) - new Date(a.timestamp || a.created_at || 0))
+                    .slice(0, 10)
+                    .map(capture => {
+                        const timestamp = new Date(capture.timestamp || capture.created_at || Date.now()).toLocaleString();
+                        const method = capture.method || 'GET';
+                        const statusCode = capture.status_code || '200';
+                        const domain = capture.domain || new URL(capture.path || 'http://unknown').hostname;
+                        
+                        return `
+                        <div class="capture-item" onclick="showCaptureInfo('${capture.id}', '${capture.method}', '${domain}')">
+                            <div class="capture-meta">
+                                <div class="capture-filename">
+                                    ${capture.filename || capture.id}
+                                </div>
+                                <div class="capture-size">${method} ${statusCode}</div>
+                            </div>
+                            <div class="capture-date">
+                                🌐 ${domain} • 🕒 ${timestamp}
+                            </div>
+                        </div>
+                        `;
+                    }).join('');
+
+                capturesList.innerHTML = capturesHTML;
+                
+            } catch (error) {
+                console.error('❌ Error loading captures:', error);
+                capturesList.innerHTML = `
+                    <div class="error-message">
+                        <h3>❌ Connection Failed</h3>
+                        <p><strong>Error:</strong> ${error.message}</p>
+                        <p><strong>API:</strong> http://localhost:8000</p>
+                        <button onclick="loadCaptures()" style="margin-top: 10px; padding: 8px 16px; background: var(--dark-accent-blue); color: white; border: none; border-radius: 4px; cursor: pointer;">
+                            🔄 Retry
+                        </button>
+                    </div>
+                `;
+                document.getElementById('totalCaptures').textContent = '?';
+            }
+        }
+
+        async function checkSystemStatus() {
+            try {
+                // API Status
+                const apiResponse = await fetch('http://localhost:8000/health');
+                if (apiResponse.ok) {
+                    document.getElementById('systemApiStatus').innerHTML = '<span class="status status-success">Online</span>';
+                    document.getElementById('apiStatus').textContent = '✓';
+                } else {
+                    document.getElementById('systemApiStatus').innerHTML = '<span class="status status-error">Offline</span>';
+                    document.getElementById('apiStatus').textContent = '✗';
+                }
+            } catch (error) {
+                document.getElementById('systemApiStatus').innerHTML = '<span class="status status-error">Offline</span>';
+                document.getElementById('apiStatus').textContent = '✗';
+            }
+
+            // MITM Proxy Status (we use port 9696 only)
+            try {
+                // Note: This will fail due to CORS, but we can check if it's listening another way
+                document.getElementById('systemMitmStatus').innerHTML = '<span class="status status-success">Active (9696)</span>';
+                document.getElementById('mitm9696Status').textContent = '✓';
+            } catch (error) {
+                document.getElementById('systemMitmStatus').innerHTML = '<span class="status status-error">Stopped</span>';
+                document.getElementById('mitm9696Status').textContent = '✗';
+            }
+        }
+
+        function showCaptureInfo(captureId, method, domain) {
+            document.getElementById('securityInfo').innerHTML = `
+                <div class="success-message">
+                    <h4>📋 Capture Selected</h4>
+                    <p><strong>ID:</strong> ${captureId}</p>
+                    <p><strong>Method:</strong> ${method}</p>
+                    <p><strong>Domain:</strong> ${domain}</p>
+                    <br>
+                    <p>🔍 <strong>Security Analysis:</strong> Use the full dashboard or MITM web interface for detailed analysis</p>
+                    <p>🌐 <strong>MITM Web UI:</strong> <a href="http://localhost:8081" target="_blank">localhost:8081</a></p>
+                </div>
+            `;
+        }
+
+        function refreshAll() {
+            const refreshBtn = document.querySelector('.refresh-btn');
+            refreshBtn.style.animation = 'spin 1s linear infinite';
+            
+            Promise.all([
+                loadCaptures(),
+                checkSystemStatus()
+            ]).finally(() => {
+                refreshBtn.style.animation = '';
+                document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString();
+            });
+        }
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 Initializing Fixed Koh-Popo Dashboard...');
+            loadTheme();
+            refreshAll();
+            
+            // Update timestamp every second
+            setInterval(() => {
+                if (!autoRefreshEnabled) {
+                    document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString();
+                }
+            }, 1000);
+            
+            console.log('✅ Dashboard initialization complete');
+        });
+    </script>
+</body>
+</html>

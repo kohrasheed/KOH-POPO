@@ -1,0 +1,74 @@
+name: sqlmap
+version: 1.0.0
+type: scanner
+description: "Automated SQL injection testing using SQLMap"
+author: "Koh-Popo Team"
+
+# Plugin capabilities
+capabilities:
+  - sql-injection-testing
+  - database-enumeration
+  - data-extraction
+
+# Container configuration
+image: koh-popo/sqlmap:1.0.0
+entrypoint: ["/app/sqlmap_wrapper.py"]
+
+# Input requirements
+inputs:
+  required:
+    - CAPTURE_FILE  # Path to .koh file
+  optional:
+    - TARGET_URL    # Direct URL to test
+    - CONFIG_RISK_LEVEL     # SQLMap risk level (1-3)
+    - CONFIG_LEVEL          # SQLMap level (1-5)
+    - CONFIG_ALLOW_EXPLOIT  # Allow destructive tests (true/false)
+    - CONFIG_THREADS        # Number of threads (1-10)
+
+# Output specification
+outputs:
+  required:
+    - result.json   # Standardized finding results
+  optional:
+    - sqlmap_output.log  # Raw SQLMap output
+    - dump/             # Database dump files
+
+# Resource limits
+resources:
+  memory_mb: 512
+  cpu_cores: 1
+  timeout_seconds: 1800  # 30 minutes
+  network_access: target_only
+
+# Configuration schema
+config_schema:
+  type: object
+  properties:
+    risk_level:
+      type: integer
+      minimum: 1
+      maximum: 3
+      default: 2
+      description: "SQLMap risk level (higher = more aggressive tests)"
+    level:
+      type: integer
+      minimum: 1
+      maximum: 5
+      default: 2
+      description: "SQLMap level (higher = more comprehensive tests)"
+    allow_exploit:
+      type: boolean
+      default: false
+      description: "Allow destructive exploitation tests"
+    threads:
+      type: integer
+      minimum: 1
+      maximum: 10
+      default: 3
+      description: "Number of concurrent threads"
+    timeout:
+      type: integer
+      minimum: 60
+      maximum: 3600
+      default: 1800
+      description: "Maximum execution time in seconds"

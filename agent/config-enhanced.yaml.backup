@@ -1,0 +1,212 @@
+# Enhanced Koh-Popo IAST Agent Configuration
+# Configuration for comprehensive HTTP/HTTPS traffic capture
+
+agent:
+  # Domain patterns to capture (supports wildcards)
+  domain_patterns:
+    - "*"              # Capture ALL domains for comprehensive testing
+    - "*.com"
+    - "*.org" 
+    - "*.net"
+    - "*.edu"
+    - "*.gov"
+    - "localhost:*"
+    - "127.0.0.1:*"
+    - "192.168.*"
+    - "10.*"
+  
+  # Enhanced capture modes
+  capture_modes:
+    transparent: true    # Enable transparent proxy mode
+    intercept: true      # Enable traffic interception
+    system_wide: true    # Capture system-wide traffic
+  
+  # Traffic interception settings
+  interception:
+    http_port: 80        # Intercept HTTP traffic
+    https_port: 443      # Intercept HTTPS traffic  
+    bind_ports: true     # Bind to standard ports if available
+    redirect_mode: true  # Use traffic redirection
+  
+  # Number of days to retain capture files
+  retention_days: 30
+  
+  # Enhanced data redaction for comprehensive capture
+  redact:
+    # Headers to redact from captures
+    headers:
+      - "authorization"
+      - "cookie"
+      - "x-api-key"
+      - "x-auth-token"
+      - "x-forwarded-for"
+      - "x-real-ip"
+      - "authentication"
+      - "www-authenticate"
+    
+    # Body patterns to redact (regex supported)
+    body_patterns:
+      - "password"
+      - "passwd"
+      - "secret"
+      - "token"
+      - "ssn"
+      - "credit.*card"
+      - "ccn"
+      - "social.*security"
+      - "api[_-]?key"
+    
+    # URL parameters to redact
+    url_parameters:
+      - "password"
+      - "token"
+      - "key"
+      - "secret"
+      - "auth"
+
+# Enhanced proxy server configuration
+proxy:
+  # Primary proxy port (existing functionality)
+  port: 8080
+  host: "0.0.0.0"
+  
+  # Additional ports for comprehensive capture
+  additional_ports:
+    - 8081    # Alternative HTTP proxy
+    - 8443    # Alternative HTTPS proxy
+  
+  # Transparent proxy settings
+  transparent:
+    enabled: true
+    http_port: 8080     # Transparent HTTP proxy
+    https_port: 8080    # HTTPS through HTTP proxy (CONNECT method)
+  
+  # SSL/TLS handling
+  ssl:
+    certificate_path: "./certs/proxy.crt"
+    private_key_path: "./certs/proxy.key"
+    generate_certs: true    # Auto-generate certificates if missing
+    trust_all_certs: true   # Accept all SSL certificates (for testing)
+
+# Enhanced file capture settings
+capture:
+  output_dir: "./captures"
+  file_prefix: "capture"
+  max_file_size: "500MB"      # Larger files for comprehensive capture
+  rotation_interval: "30m"    # More frequent rotation
+  
+  # Capture filtering
+  filters:
+    max_body_size: "10MB"     # Maximum request/response body size
+    capture_images: false     # Skip image files to save space
+    capture_static: false     # Skip CSS/JS files
+    
+    # File extensions to skip
+    skip_extensions:
+      - ".jpg"
+      - ".jpeg"
+      - ".png"
+      - ".gif"
+      - ".css"
+      - ".js"
+      - ".ico"
+      - ".woff"
+      - ".woff2"
+      - ".ttf"
+  
+  # Content-type filtering
+  content_types:
+    include:
+      - "application/json"
+      - "application/xml"
+      - "application/x-www-form-urlencoded"
+      - "multipart/form-data"
+      - "text/html"
+      - "text/plain"
+    exclude:
+      - "image/*"
+      - "video/*"
+      - "audio/*"
+      - "application/octet-stream"
+
+# Enhanced server integration
+server:
+  # Server URL for auto-upload
+  url: "http://localhost:8000"
+  
+  # Enable automatic upload of .koh files
+  auto_upload: true
+  
+  # Upload interval for comprehensive capture
+  upload_interval: "2m"      # More frequent uploads
+  
+  # API key for server authentication
+  api_key: ""
+  
+  # Enhanced retry settings
+  max_retries: 5
+  retry_delay: "5s"          # Delay between retries
+  
+  # Request timeout in seconds
+  timeout_seconds: 60        # Longer timeout for large files
+  
+  # Batch upload settings
+  batch_upload:
+    enabled: true
+    batch_size: 10           # Upload files in batches
+    max_wait_time: "5m"      # Maximum wait before forced upload
+
+# Performance and monitoring
+performance:
+  # Worker threads for processing
+  worker_threads: 4
+  
+  # Memory limits
+  max_memory_mb: 1024
+  
+  # Connection limits
+  max_connections: 1000
+  max_concurrent_requests: 100
+  
+  # Monitoring
+  metrics:
+    enabled: true
+    port: 9090              # Metrics endpoint port
+    
+# Enhanced logging configuration  
+logging:
+  level: "info"             # debug, info, warn, error
+  format: "json"            # json or text
+  file: "./logs/agent.log"  # Log to file
+  
+  # Log rotation
+  rotation:
+    max_size: "100MB"
+    max_files: 10
+    max_age: "30d"
+  
+  # Component-specific logging
+  components:
+    proxy: "info"
+    capture: "info"  
+    upload: "debug"
+    ssl: "warn"
+
+# Security settings
+security:
+  # Rate limiting
+  rate_limit:
+    enabled: true
+    requests_per_minute: 1000
+    
+  # IP filtering (optional)
+  ip_filtering:
+    enabled: false
+    whitelist: []
+    blacklist: []
+    
+  # Request size limits
+  limits:
+    max_request_size: "50MB"
+    max_response_size: "50MB"
+    max_headers: 100
