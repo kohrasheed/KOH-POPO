@@ -1,0 +1,56 @@
+# Dependencies
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Environment files
+.env
+.env.local
+.env.production
+server/.env.secure
+
+# Build outputs
+build/
+dist/
+*.exe
+*.dll
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Capture files (optional - you might want to keep some for examples)
+captures/*.koh
+agent/captures/*.koh
+
+# MITM certificates (security)
+agent/mitm_config/*.pem
+agent/mitm_config/*.p12
+
+# Test files
+test_*
+*_test.html
+debug-*.html
